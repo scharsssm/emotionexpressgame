@@ -55,20 +55,31 @@
             transform: translateY(4px);
             box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
         }
+
+        /* 自動符合視窗大小：防止在嵌入框架或不同螢幕高度時產生多餘捲軸 */
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
     </style>
 </head>
-<body class="striped-bg text-slate-800 min-h-screen flex flex-col items-center justify-center p-4 lg:p-6">
+<body class="striped-bg text-slate-800 h-[100dvh] w-full flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden">
 
-    <!-- 主遊戲卡片容器：單欄垂直置中佈局（標題在最上 -> 特大輪盤在正中 -> 結果與按鈕在正下方） -->
-    <main class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-between gap-6">
+    <!-- 主遊戲卡片容器：自動貼合視窗高度（max-h-full）並依螢幕比例自動縮放內部元素 -->
+    <main class="w-full max-w-5xl h-full max-h-[96dvh] bg-white rounded-3xl shadow-2xl p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-between gap-2 sm:gap-4 overflow-hidden">
         
         <!-- 頂部：主標題與音效切換按鈕 -->
-        <header class="w-full relative flex items-center justify-center">
-            <div class="text-center">
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-800">現在的心情</h1>
+        <header class="w-full relative flex items-center justify-center shrink-0">
+            <div class="text-center px-8">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-800">現在的心情</h1>
                 <!-- 如想文字換下一行，可在需要換行的地方加上 <br> 標籤 -->
-                <p class="max-w-2xl text-xs sm:text-sm lg:text-base font-medium text-slate-600 leading-relaxed mt-1.5 px-2">小朋友，當你沒有動力的時候會怎樣做？如果很心急時，你又會怎樣做呢？<br>試一試運用以下的「情緒砵砵車」指出你現在的感受。</p>
+                <p class="max-w-2xl text-xs sm:text-sm lg:text-base font-medium text-slate-600 leading-snug mt-1">小朋友，當你沒有動力的時候會怎樣做？如果很心急時，你又會怎樣做呢？<br>試一試運用以下的「情緒砵砵車」指出你現在的感受。</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">抓準時機按下按鈕或空白鍵！</p>
             </div>
+
             <!-- 音效切換按鈕 (固定在右上角，不影響標題置中) -->
             <button id="sound-toggle" type="button" aria-label="切換音效"
                 class="absolute right-0 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300">
@@ -83,11 +94,11 @@
             </button>
         </header>
 
-        <!-- 中央：特大尺寸 SVG 半圓輪盤區域 -->
+        <!-- 中央：特大尺寸 SVG 半圓輪盤區域（依據視窗可用高度自動縮放，絕不超出畫面） -->
         <!-- 圓心精準設定在底部平邊正中央 (200, 210)，半徑 R = 170 -->
-        <div class="w-full flex items-center justify-center mt-8 sm:mt-10 lg:mt-12 mb-1">
-            <div class="relative w-full max-w-[440px] sm:max-w-[560px] lg:max-w-[660px]">
-                <svg viewBox="0 0 400 242" class="w-full h-auto overflow-visible gauge-shadow">
+        <div class="w-full flex-1 min-h-0 flex items-center justify-center pt-5 sm:pt-7">
+            <div class="relative w-full h-full max-w-[min(90vw,54vh)] sm:max-w-[min(85vw,58vh)] lg:max-w-[min(78vw,60vh)] flex items-center justify-center">
+                <svg viewBox="0 0 400 242" class="w-full h-auto max-h-full overflow-visible gauge-shadow">
                     <defs>
                         <!-- 扇形立體漸層 -->
                         <linearGradient id="blueGrad" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -214,17 +225,17 @@
         </div>
 
         <!-- 底部：狀態結果顯示框與控制按鈕 (置於輪盤正下方) -->
-        <div class="w-full max-w-xl flex flex-col items-center gap-4">
+        <div class="w-full max-w-xl shrink-0 flex flex-col items-center gap-2.5 sm:gap-3">
             <!-- 結果顯示區域 -->
-            <div id="result-box" class="w-full min-h-[72px] flex items-center justify-center px-5 py-3.5 rounded-2xl bg-slate-100 transition-colors duration-300">
-                <span id="result-text" class="text-lg sm:text-xl font-bold text-slate-500 tracking-wide text-center">
+            <div id="result-box" class="w-full min-h-[54px] sm:min-h-[64px] flex items-center justify-center px-4 py-2.5 rounded-2xl bg-slate-100 transition-colors duration-300">
+                <span id="result-text" class="text-base sm:text-lg lg:text-xl font-bold text-slate-500 tracking-wide text-center">
                     指針擺動中，準備按「停止」！
                 </span>
             </div>
 
             <!-- 主要控制按鈕 -->
             <button id="action-btn" type="button"
-                class="game-btn w-full py-4 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xl lg:text-2xl tracking-wider shadow-[0_6px_0_#b45309] focus:outline-none cursor-pointer flex items-center justify-center gap-2.5">
+                class="game-btn w-full py-3 sm:py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl lg:text-2xl tracking-wider shadow-[0_5px_0_#b45309] focus:outline-none cursor-pointer flex items-center justify-center gap-2.5">
                 <span id="btn-icon">⏹</span>
                 <span id="btn-label">停止 (STOP)</span>
             </button>
@@ -233,14 +244,14 @@
     </main>
 
     <!-- 結果彈出視窗 (Modal) -->
-    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 sm:p-6">
-         <div id="modal-card" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 sm:p-9 text-center animate-pop flex flex-col items-center gap-5 transition-all duration-200">
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-5">
+        <div id="modal-card" class="w-full max-w-2xl max-h-[94dvh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 sm:p-7 text-center animate-pop flex flex-col items-center gap-3.5 transition-all duration-200">
             <!-- 狀態圖示與顏色標籤 -->
-            <div id="modal-badge" class="px-6 py-2.5 rounded-3xl text-lg sm:text-xl font-black text-white tracking-wider shadow-sm leading-snug">
-                現在的心情：中
+            <div id="modal-badge" class="px-6 py-2 rounded-full text-base sm:text-lg font-black text-white tracking-wider shadow-sm shrink-0">
+                結果：中
             </div>
-            <!-- 圖片顯示區（預設顯示對應狀態插畫，日後可將下方 img 的 src 換成你的圖片網址） -->
-            <div id="modal-image-wrapper" class="w-full h-72 sm:h-80 lg:h-96 rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center relative transition-all duration-200">
+            <!-- 圖片顯示區（自動依視窗高度調整，不會超出畫面） -->
+            <div id="modal-image-wrapper" class="w-full h-[36dvh] sm:h-[42dvh] rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center relative transition-all duration-200 shrink-0">
                 <img id="modal-image" src="" alt="狀態示意圖" class="w-full h-full object-contain hidden" />
                 <div id="modal-placeholder" class="w-full h-full flex flex-col items-center justify-center p-4"></div>
                 <!-- 相簿左右切換箭咀（進入方法圖片相簿模式時顯示） -->
@@ -653,15 +664,15 @@
                     imgSrc = currentItem.imageUrl;
                     svgFallback = currentItem.placeholderSvg;
 
-                    // 「看看提升動力方法圖片」與「看看冷靜方法圖片」相簿模式：再進一步放大彈窗與圖片框
-                    modalCard.className = `w-full max-w-6xl max-h-[95vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 sm:p-7 text-center animate-pop flex flex-col items-center gap-3.5 transition-all duration-200`;
-                    modalImageWrapper.className = `w-full h-[640px] sm:h-[760px] lg:h-[880px] rounded-2xl overflow-hidden flex items-center justify-center relative transition-all duration-200 ${activeResult.imgWrapperClass}`;
+                    // 「看看提升動力方法圖片」與「看看冷靜方法圖片」相簿模式：自動適配視窗高度（52dvh）最大化顯示圖片
+                    modalCard.className = `w-full max-w-6xl max-h-[95dvh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-4 sm:p-6 text-center animate-pop flex flex-col items-center gap-2.5 transition-all duration-200`;
+                    modalImageWrapper.className = `w-full h-[46dvh] sm:h-[52dvh] lg:h-[56dvh] rounded-2xl overflow-hidden flex items-center justify-center relative transition-all duration-200 shrink-0 ${activeResult.imgWrapperClass}`;
 
                     // 調細相簿模式下的問題提示字（「沒有動力時可以怎樣做？」／「很衝動時可以怎樣做？」）
-                    modalMessage.className = `text-base sm:text-lg lg:text-xl font-bold text-slate-500 leading-snug`;
+                    modalMessage.className = `text-sm sm:text-base lg:text-lg font-bold text-slate-500 leading-snug shrink-0`;
 
                     // 顯示圖片下方對應文字介紹
-                    modalGalleryCaption.className = `w-full px-5 py-3.5 rounded-2xl text-3xl sm:text-4xl lg:text-5xl font-bold leading-relaxed transition-all duration-200 ${activeResult.captionClass || 'bg-slate-100 text-slate-800'}`;
+                    modalGalleryCaption.className = `w-full px-4 py-2.5 rounded-2xl text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug transition-all duration-200 shrink-0 ${activeResult.captionClass || 'bg-slate-100 text-slate-800'}`;
                     modalGalleryCaption.textContent = currentItem.caption || '';
 
                     // 顯示相簿左右箭咀與頁數（例如 1 / 5）
@@ -670,12 +681,12 @@
                     modalGalleryCounter.classList.remove('hidden');
                     modalGalleryCounter.textContent = `${currentGalleryIdx + 1} / ${gallery.length}`;
                 } else {
-                    // 返回原本單張圖片時還原一般彈窗與圖片框尺寸，並隱藏左右箭咀、頁數與相簿文字介紹
-                    modalCard.className = `w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 sm:p-9 text-center animate-pop flex flex-col items-center gap-5 transition-all duration-200`;
-                    modalImageWrapper.className = `w-full h-72 sm:h-80 lg:h-96 rounded-2xl overflow-hidden flex items-center justify-center relative transition-all duration-200 ${activeResult.imgWrapperClass}`;
+                    // 返回原本單張圖片時還原一般彈窗與自適應高度
+                    modalCard.className = `w-full max-w-2xl max-h-[94dvh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 sm:p-7 text-center animate-pop flex flex-col items-center gap-3.5 transition-all duration-200`;
+                    modalImageWrapper.className = `w-full h-[36dvh] sm:h-[42dvh] rounded-2xl overflow-hidden flex items-center justify-center relative transition-all duration-200 shrink-0 ${activeResult.imgWrapperClass}`;
 
                     // 還原一般模式下的問題提示字大小
-                    modalMessage.className = `text-2xl sm:text-3xl lg:text-4xl font-black text-slate-800 leading-snug`;
+                    modalMessage.className = `text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 leading-snug shrink-0`;
 
                     modalGalleryCaption.classList.add('hidden');
                     modalPrevBtn.classList.add('hidden');
